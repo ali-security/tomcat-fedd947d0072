@@ -668,12 +668,20 @@ public abstract class Http2TestBase extends TomcatBaseTest {
     }
 
 
+    // Should the test client automatically acknowledge SETTINGS frames received from the server
+    private boolean autoAckSettings = true;
+
     protected void openClientConnection() throws IOException {
         openClientConnection(false);
     }
 
     protected void openClientConnection(boolean tls) throws IOException {
         openClientConnection(tls, null);
+    }
+
+    protected void openClientConnection(boolean tls, boolean autoAckSettings) throws IOException {
+        openClientConnection(tls, null);
+        this.autoAckSettings = autoAckSettings;
     }
 
     protected void openClientConnection(boolean tls, String sniHostName) throws IOException {
@@ -1219,7 +1227,9 @@ public abstract class Http2TestBase extends TomcatBaseTest {
                 trace.append("0-Settings-Ack\n");
             } else {
                 trace.append("0-Settings-End\n");
-                sendSettings(0, true);
+                if (autoAckSettings) {
+                    sendSettings(0, true);
+                }
             }
         }
 
